@@ -9,8 +9,10 @@ import {
   playTreeLightSfx,
 } from '../../utils/soundEffects';
 
-const BOARD_W = 360;
-const BOARD_H = 520;
+// Touch devices always play in landscape: use a wide, short board so lanes are thumb sized
+const TOUCH_BOARD = isMobileTouchPlatform();
+const BOARD_W = TOUCH_BOARD ? 600 : 360;
+const BOARD_H = TOUCH_BOARD ? 380 : 520;
 const LANES = 4;
 const LANE_W = BOARD_W / LANES;
 const HIT_Y = BOARD_H - 76;
@@ -27,7 +29,8 @@ const PIANO_TRACK_URL = '/audio/magic-piano.mp3?v=7';
 const TRACK_SHIFT_SEC = 2.2; // 1:36.0 -> 1:38.2 extra lead so player listens ~2.5s before Tile #1 enters top!
 const TRACK_LEAD_IN_SEC = 1.8 + TRACK_SHIFT_SEC; // 4.0s total lead-in to exact 1:40.0 downbeat
 const FALL_SPEED_PC = 275;
-const FALL_SPEED_MOBILE = 310;
+// Mobile: ~1.5s from board top to hit line, so timing windows are wider in seconds
+const FALL_SPEED_MOBILE = 200;
 
 // Refined hammer-attack timestamps + real dominant MIDI pitch contour across 1:40 -> 2:25 (+1.8s lead-in)
 const PC_NOTES: ReadonlyArray<readonly [number, number]> = [
@@ -314,7 +317,7 @@ function buildPianoChart(pcMode: boolean): Tile[] {
       ? Math.max(0.32, Math.min(0.68, gap - 0.34))
       : Math.min(0.42, gap);
 
-    const len = pcMode ? Math.max(82, Math.round(holdDur * speed)) : 114;
+    const len = pcMode ? Math.max(82, Math.round(holdDur * speed)) : 96;
 
     tiles.push({
       id: nextId++,
@@ -1603,10 +1606,16 @@ export function MagicTilesModal() {
 
   return (
     <div
-      className="ht-modal-scrim fixed inset-0 z-50 flex items-center justify-center p-3 select-none"
+      className={`ht-modal-scrim fixed inset-0 z-50 flex items-center justify-center select-none ${
+        pcMode ? 'p-3' : 'p-1.5'
+      }`}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <div className="relative flex w-full max-w-[410px] flex-col items-center ui-panel-parchment px-3.5 pt-4 pb-3.5">
+      <div
+        className={`relative flex w-full flex-col items-center ui-panel-parchment ${
+          pcMode ? 'max-w-[410px] px-3.5 pt-4 pb-3.5' : 'max-w-[720px] px-2.5 pt-2 pb-2'
+        }`}
+      >
         <button
           type="button"
           onClick={closeModal}
@@ -1617,7 +1626,11 @@ export function MagicTilesModal() {
         </button>
 
         {/* Flat walnut status strip */}
-        <div className="ht-well-dark mb-1.5 flex w-full items-center justify-between px-3 py-1.5 text-xs font-bold">
+        <div
+          className={`ht-well-dark flex w-full items-center justify-between px-3 text-xs font-bold ${
+            pcMode ? 'mb-1.5 py-1.5' : 'mb-1 py-1'
+          }`}
+        >
           <span className="flex items-center gap-1.5 font-mono tabular-nums text-[var(--ht-lantern)]">
             <img src="/ui/icons/clock.svg" alt="" draggable={false} className="h-3.5 w-3.5" />
             {timeLeft.toFixed(1)}s
@@ -1638,7 +1651,7 @@ export function MagicTilesModal() {
         </div>
 
         {/* Kenney Progress Bar */}
-        <div className="mb-2 h-3.5 w-full ui-progress-track p-0.5">
+        <div className={`w-full ui-progress-track p-0.5 ${pcMode ? 'mb-2 h-3.5' : 'mb-1 h-2.5'}`}>
           <div
             className={`h-full transition-[width] duration-75 ease-linear ${
               progressPct > 28 ? 'ui-progress-fill-green' : 'ui-progress-fill-red'
@@ -1648,13 +1661,19 @@ export function MagicTilesModal() {
         </div>
 
         {/* Piano board — clean single hairline frame, zero nested ornate border */}
-        <div className="relative w-full overflow-hidden rounded-lg border border-[var(--ht-vellum-line)] bg-[#0c162b]">
+        <div
+          className="relative overflow-hidden rounded-lg border border-[var(--ht-vellum-line)] bg-[#0c162b]"
+          style={{
+            // Size by available height and keep the aspect ratio so the board never stretches
+            width: `min(100%, calc(${pcMode ? '58vh' : '(100dvh - 112px)'} * ${BOARD_W / BOARD_H}))`,
+          }}
+        >
           <canvas
             ref={canvasRef}
             onPointerDown={handleCanvasPointerDown}
             onPointerUp={handleCanvasPointerRelease}
             onPointerCancel={handleCanvasPointerRelease}
-            className="block h-auto w-full max-h-[58vh] touch-none"
+            className="block h-auto w-full touch-none"
             style={{ aspectRatio: `${BOARD_W} / ${BOARD_H}` }}
           />
 
