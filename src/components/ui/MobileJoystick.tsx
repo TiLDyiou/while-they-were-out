@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   actionTriggerRef,
   inputRef,
@@ -24,6 +24,7 @@ export function MobileJoystick() {
   const quality = useGameStore((s) => s.quality);
   const nearbyPrompt = useGameStore((s) => s.nearbyPrompt);
   const bossHudActive = useGameStore((s) => Boolean(s.bossHud?.active));
+  const ridingSleigh = useGameStore((s) => s.ridingSleigh);
   const visible =
     (isMobile || quality === 'low') &&
     gameMode !== 'title' &&
@@ -40,8 +41,35 @@ export function MobileJoystick() {
   const padRef = useRef<HTMLDivElement | null>(null);
   const pointerIdRef = useRef<number | null>(null);
   const throwPointerIdRef = useRef<number | null>(null);
+  const ascendPointerIdRef = useRef<number | null>(null);
+  const descendPointerIdRef = useRef<number | null>(null);
   const originRef = useRef({ x: 0, y: 0 });
   const [knob, setKnob] = useState({ x: 0, y: 0, active: false });
+  const [flightHold, setFlightHold] = useState({ up: false, down: false });
+
+  useEffect(() => {
+    if (!visible || !ridingSleigh) {
+      if (ascendPointerIdRef.current !== null) {
+        ascendPointerIdRef.current = null;
+        inputRef.jump = false;
+      }
+      if (descendPointerIdRef.current !== null) {
+        descendPointerIdRef.current = null;
+        inputRef.sprint = false;
+      }
+      setFlightHold((cur) => (cur.up || cur.down ? { up: false, down: false } : cur));
+    }
+    return () => {
+      if (ascendPointerIdRef.current !== null) {
+        ascendPointerIdRef.current = null;
+        inputRef.jump = false;
+      }
+      if (descendPointerIdRef.current !== null) {
+        descendPointerIdRef.current = null;
+        inputRef.sprint = false;
+      }
+    };
+  }, [visible, ridingSleigh]);
 
   if (!visible) return null;
 
@@ -119,6 +147,40 @@ export function MobileJoystick() {
     }
   };
 
+  const onAscendDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (ascendPointerIdRef.current !== null) return;
+    e.stopPropagation();
+    ascendPointerIdRef.current = e.pointerId;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    inputRef.jump = true;
+    setFlightHold((cur) => ({ ...cur, up: true }));
+  };
+
+  const onAscendEnd = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (ascendPointerIdRef.current !== e.pointerId) return;
+    e.stopPropagation();
+    ascendPointerIdRef.current = null;
+    inputRef.jump = false;
+    setFlightHold((cur) => ({ ...cur, up: false }));
+  };
+
+  const onDescendDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (descendPointerIdRef.current !== null) return;
+    e.stopPropagation();
+    descendPointerIdRef.current = e.pointerId;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    inputRef.sprint = true;
+    setFlightHold((cur) => ({ ...cur, down: true }));
+  };
+
+  const onDescendEnd = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (descendPointerIdRef.current !== e.pointerId) return;
+    e.stopPropagation();
+    descendPointerIdRef.current = null;
+    inputRef.sprint = false;
+    setFlightHold((cur) => ({ ...cur, down: false }));
+  };
+
   return (
     <>
       {/* Left Virtual Joystick (Kenney wood medallion) */}
@@ -153,44 +215,83 @@ export function MobileJoystick() {
         style={{ touchAction: 'none' }}
         onPointerDown={stopProp}
       >
-        {nearbyPrompt?.secondaryLabel && (
-          <button
-            type="button"
-            onClick={() => {
-              actionTriggerRef.recruitCount += 1;
-            }}
-            className="flex h-12 w-12 items-center justify-center bg-[url('/ui/adventure/round_brown_dark.png')] bg-contain bg-center bg-no-repeat text-lg drop-shadow-lg active:scale-95 cursor-pointer"
-            aria-label="Rủ thú cưng đi cùng"
-          >
-            <span className="text-[11px] font-bold text-[var(--ht-ink-light)]">Rủ</span>
-          </button>
-        )}
-        <div className="flex items-center gap-2.5">
-          {bossHudActive && (
+        {ridingSleigh ? (
+          <>
             <button
               type="button"
-              onPointerDown={onThrowDown}
-              onPointerUp={onThrowEnd}
-              onPointerCancel={onThrowEnd}
-              className="flex h-13 w-13 items-center justify-center bg-[url('/ui/adventure/round_brown_dark.png')] bg-contain bg-center bg-no-repeat drop-shadow-lg active:scale-95 cursor-pointer"
-              aria-label="Nhấn hoặc giữ để ném bóng tuyết"
+              onPointerDown={onAscendDown}
+              onPointerUp={onAscendEnd}
+              onPointerCancel={onAscendEnd}
+              onLostPointerCapture={onAscendEnd}
+              className={`flex h-14 w-14 flex-col items-center justify-center bg-[url('/ui/adventure/round_brown_dark.png')] bg-contain bg-center bg-no-repeat drop-shadow-lg transition cursor-pointer ${
+                flightHold.up ? 'scale-95 brightness-125' : ''
+              }`}
+              aria-label="Giữ để bay lên"
             >
-              <span className="text-[11px] font-bold text-[var(--ht-ink-light)]">Ném</span>
+              <span className="text-sm leading-none font-bold text-[var(--ht-lantern)]">▲</span>
+              <span className="mt-0.5 text-[10px] leading-none font-bold text-[var(--ht-ink-light)]">
+                Lên
+              </span>
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              actionTriggerRef.interactCount += 1;
-            }}
-            className={`flex h-15 w-15 items-center justify-center bg-[url('/ui/adventure/round_brown_dark.png')] bg-contain bg-center bg-no-repeat drop-shadow-lg transition active:scale-95 cursor-pointer ${
-              nearbyPrompt ? 'brightness-125 drop-shadow-[0_0_12px_rgba(251,191,36,0.75)]' : 'opacity-85'
-            }`}
-            aria-label="Tương tác"
-          >
-            <span className="text-xs font-bold text-[var(--ht-lantern)]">Dùng</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onPointerDown={onDescendDown}
+              onPointerUp={onDescendEnd}
+              onPointerCancel={onDescendEnd}
+              onLostPointerCapture={onDescendEnd}
+              className={`flex h-14 w-14 flex-col items-center justify-center bg-[url('/ui/adventure/round_brown_dark.png')] bg-contain bg-center bg-no-repeat drop-shadow-lg transition cursor-pointer ${
+                flightHold.down ? 'scale-95 brightness-125' : ''
+              }`}
+              aria-label="Giữ để hạ xuống"
+            >
+              <span className="text-[10px] leading-none font-bold text-[var(--ht-ink-light)]">
+                Xuống
+              </span>
+              <span className="mt-0.5 text-sm leading-none font-bold text-[var(--ht-lantern)]">▼</span>
+            </button>
+          </>
+        ) : (
+          <>
+            {nearbyPrompt?.secondaryLabel && (
+              <button
+                type="button"
+                onClick={() => {
+                  actionTriggerRef.recruitCount += 1;
+                }}
+                className="flex h-12 w-12 items-center justify-center bg-[url('/ui/adventure/round_brown_dark.png')] bg-contain bg-center bg-no-repeat text-lg drop-shadow-lg active:scale-95 cursor-pointer"
+                aria-label="Rủ thú cưng đi cùng"
+              >
+                <span className="text-[11px] font-bold text-[var(--ht-ink-light)]">Rủ</span>
+              </button>
+            )}
+            <div className="flex items-center gap-2.5">
+              {bossHudActive && (
+                <button
+                  type="button"
+                  onPointerDown={onThrowDown}
+                  onPointerUp={onThrowEnd}
+                  onPointerCancel={onThrowEnd}
+                  className="flex h-13 w-13 items-center justify-center bg-[url('/ui/adventure/round_brown_dark.png')] bg-contain bg-center bg-no-repeat drop-shadow-lg active:scale-95 cursor-pointer"
+                  aria-label="Nhấn hoặc giữ để ném bóng tuyết"
+                >
+                  <span className="text-[11px] font-bold text-[var(--ht-ink-light)]">Ném</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  actionTriggerRef.interactCount += 1;
+                }}
+                className={`flex h-15 w-15 items-center justify-center bg-[url('/ui/adventure/round_brown_dark.png')] bg-contain bg-center bg-no-repeat drop-shadow-lg transition active:scale-95 cursor-pointer ${
+                  nearbyPrompt ? 'brightness-125 drop-shadow-[0_0_12px_rgba(251,191,36,0.75)]' : 'opacity-85'
+                }`}
+                aria-label="Tương tác"
+              >
+                <span className="text-xs font-bold text-[var(--ht-lantern)]">Dùng</span>
+              </button>
+            </div>
+          </>
+        )}
       </div>
     </>
   );
