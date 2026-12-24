@@ -5,6 +5,7 @@ export function GreetingToast() {
   const toast = useGameStore((s) => s.activeToast);
   const dismissToast = useGameStore((s) => s.dismissToast);
   const setMainCardOpen = useGameStore((s) => s.setMainCardOpen);
+  const isMobile = useGameStore((s) => s.isMobile);
 
   useEffect(() => {
     if (!toast) return;
@@ -16,17 +17,29 @@ export function GreetingToast() {
   if (!toast) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-16 z-35 flex justify-center px-3 sm:top-20">
+    <div
+      className={`pointer-events-none fixed inset-x-0 z-35 flex justify-center px-3 ${
+        isMobile ? 'top-12' : 'top-16 sm:top-20'
+      }`}
+    >
       <div
-        className="pointer-events-auto ht-toast relative flex w-full max-w-md items-start gap-2.5 px-4 py-3"
+        className={`pointer-events-auto ht-toast relative flex w-full items-start ${
+          isMobile ? 'max-w-xs gap-1.5 px-2.5 py-1.5' : 'max-w-md gap-2.5 px-4 py-3'
+        }`}
         onPointerDown={(e) => e.stopPropagation()}
       >
         <div className="min-w-0 flex-1">
           {toast.title && (
-            <div className="truncate text-sm font-bold text-[var(--ht-lantern)]">{toast.title}</div>
+            <div
+              className={`truncate font-bold text-[var(--ht-lantern)] ${isMobile ? 'text-xs' : 'text-sm'}`}
+            >
+              {toast.title}
+            </div>
           )}
           <p
-            className={`${toast.title ? 'mt-0.5' : ''} text-sm sm:text-base font-medium leading-snug text-[var(--ht-ink-light)]`}
+            className={`${toast.title ? 'mt-0.5' : ''} font-medium leading-snug text-[var(--ht-ink-light)] ${
+              isMobile ? 'text-xs' : 'text-sm sm:text-base'
+            }`}
           >
             {toast.message}
           </p>

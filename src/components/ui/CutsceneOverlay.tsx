@@ -1091,15 +1091,25 @@ export function CutsceneOverlay() {
         }`}
       />
       <div
-        className="fixed inset-0 z-45 flex cursor-pointer flex-col items-center justify-end gap-2 px-4 pb-4 select-none"
+        className={`fixed inset-0 z-45 flex cursor-pointer flex-col items-center justify-end select-none ${
+          isMobile ? 'gap-1 px-3 pb-2' : 'gap-2 px-4 pb-4'
+        }`}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={() => {
           if (performance.now() - shotStartedAtRef.current < 650) return;
           playShot(idxRef.current + 1, activeCutscene, true);
         }}
       >
-        <div className="ht-subtitle-bar max-w-3xl px-5 py-3.5 text-center">
-          <p className="line-clamp-2 text-base sm:text-xl font-semibold leading-snug text-[var(--ht-ink-light)]">
+        <div
+          className={`ht-subtitle-bar text-center ${
+            isMobile ? 'max-w-xl px-3 py-1.5' : 'max-w-3xl px-5 py-3.5'
+          }`}
+        >
+          <p
+            className={`line-clamp-2 font-semibold leading-snug text-[var(--ht-ink-light)] ${
+              isMobile ? 'text-[13px]' : 'text-base sm:text-xl'
+            }`}
+          >
             {shot.speaker && (
               <span className="mr-2 font-bold text-[var(--ht-lantern)]">{shot.speaker}:</span>
             )}
@@ -1107,7 +1117,9 @@ export function CutsceneOverlay() {
           </p>
         </div>
         <p
-          className="text-xs font-medium tracking-wide text-[var(--ht-ink-muted-light)]/90"
+          className={`font-medium tracking-wide text-[var(--ht-ink-muted-light)]/90 ${
+            isMobile ? 'text-[10px]' : 'text-xs'
+          }`}
           style={{ textShadow: '0 1px 4px rgba(0, 0, 0, 0.9)' }}
         >
           {isMobile ? 'Chạm màn hình để tiếp tục' : 'Nhấn Space hoặc click chuột để tiếp tục · Esc để bỏ qua'}
