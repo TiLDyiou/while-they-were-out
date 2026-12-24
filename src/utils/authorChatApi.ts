@@ -62,7 +62,7 @@ export async function sendAuthorMessage(
         data.error === 'RATE_LIMITED'
           ? 'Bạn nhắn nhanh quá, đợi mình uống miếng ca cao rồi nhắn tiếp nha'
           : data.error === 'LLM_NOT_CONFIGURED'
-          ? 'Chưa cấu hình kết nối AI trên máy chủ'
+          ? 'tildy vibe code cả thị trấn mà quên cắm dây cho cái não AI, giờ ổng chỉ biết ngồi uống ca cao thôi'
           : 'Kết nối AI đang bận xíu, bạn bấm gửi lại thử nha',
     };
   } catch {

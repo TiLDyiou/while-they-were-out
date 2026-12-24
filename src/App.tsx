@@ -6,6 +6,7 @@ import {
   detectIsMobile,
   GRAPHICS_PRESETS,
   isMobilePortraitViewport,
+  isTouchMobileDevice,
 } from './config/graphics';
 import { MODEL_URLS, PET_INFO, PET_SPECIES_LIST } from './config/world';
 import { useGameStore } from './stores/useGameStore';
@@ -95,7 +96,7 @@ function LoadingAndHeadphoneGate({
             Khuyến nghị đeo tai nghe
           </h1>
           <p className="text-xs sm:text-sm leading-relaxed text-[var(--ht-ink-muted-light)]">
-            Đeo tai nghe để cảm nhận trọn vẹn âm nhạc và không gian đêm Giáng Sinh.
+            Thị trấn có nhạc Giáng Sinh, có tiếng tuyết rơi lẫn tiếng còi tàu. Đeo tai nghe vào cho đỡ phí công tác giả ngồi chỉnh âm thanh nha
           </p>
           <button
             type="button"
@@ -271,13 +272,24 @@ export default function App() {
     setIntroEntered(true);
     setIntroGateHold(false);
     playBellSfx();
-    try {
+    // Must run inside the tap gesture: browsers reject fullscreen without one
+    if (!isTouchMobileDevice() || document.fullscreenElement) return;
+    const root = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    };
+    const lockLandscape = () => {
       const orient = screen.orientation as ScreenOrientation & {
         lock?: (mode: string) => Promise<void>;
       };
       orient?.lock?.('landscape')?.catch?.(() => {});
+    };
+    try {
+      const req = root.requestFullscreen
+        ? root.requestFullscreen({ navigationUI: 'hide' })
+        : root.webkitRequestFullscreen?.();
+      Promise.resolve(req).then(lockLandscape).catch(() => {});
     } catch {
-      // ignore unsupported orientation lock outside fullscreen
+      // iPhone Safari has no element fullscreen API: stay in the normal viewport
     }
   }, [introEntered]);
 
