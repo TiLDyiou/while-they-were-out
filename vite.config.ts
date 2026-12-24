@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { handleChatRequest, type ChatRequestPayload } from './server/llmChatHandler.ts';
+import { handleChatRequest, type ChatRequestPayload } from './api/_llmChatHandler.ts';
 
 function createChatMiddleware(mode: string) {
   return (req: IncomingMessage, res: ServerResponse) => {

@@ -1,4 +1,8 @@
-import { handleChatRequest, type ChatRequestPayload } from '../server/llmChatHandler';
+import { handleChatRequest, type ChatRequestPayload } from './_llmChatHandler.js';
+
+export const config = {
+  maxDuration: 60,
+};
 
 interface ApiRequest {
   method?: string;

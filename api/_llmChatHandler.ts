@@ -150,7 +150,8 @@ function sanitizeMessages(raw: unknown): ChatMessage[] {
     const role = (item as { role?: unknown }).role;
     const content = (item as { content?: unknown }).content;
     if ((role !== 'user' && role !== 'assistant') || typeof content !== 'string') continue;
-    const cleaned = stripControlAndDelimiterTokens(content).slice(0, 280);
+    const limit = role === 'user' ? 200 : 280;
+    const cleaned = stripControlAndDelimiterTokens(content).slice(0, limit);
     if (!cleaned) continue;
     const text =
       role === 'assistant'
@@ -236,7 +237,10 @@ async function callChatCompletions(
       max_tokens: 900,
     }),
   });
-  if (!res.ok) return null;
+  if (!res.ok) {
+    console.error('[chat] upstream HTTP', res.status);
+    return null;
+  }
   const data = (await res.json()) as {
     choices?: Array<{
       message?: {
@@ -288,7 +292,8 @@ export async function handleChatRequest(
       return { status: 502, body: { error: 'LLM_UPSTREAM_ERROR' } };
     }
     return { status: 200, body: { replies } };
-  } catch {
+  } catch (err) {
+    console.error('[chat] upstream error:', err instanceof Error ? err.message : String(err));
     return { status: 502, body: { error: 'LLM_UPSTREAM_ERROR' } };
   }
 }

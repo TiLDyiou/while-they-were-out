@@ -53,7 +53,7 @@ export function AuthorChatModal() {
   if (!open) return null;
 
   const submitText = async (raw: string) => {
-    const text = raw.trim();
+    const text = raw.trim().slice(0, 200);
     if (!text || loading) return;
     const nextHistory: AuthorChatMessage[] = [...messages, { role: 'user', content: text }];
     setMessages(nextHistory);
@@ -151,8 +151,8 @@ export function AuthorChatModal() {
             ref={inputRef}
             type="text"
             value={input}
-            maxLength={300}
-            onChange={(e) => setInput(e.target.value)}
+            maxLength={200}
+            onChange={(e) => setInput(e.target.value.slice(0, 200))}
             placeholder={`Nhắn gì đó với ${AUTHOR_CONFIG.name}...`}
             className="ht-input flex-1 px-2.5 py-1.5 text-xs outline-none"
           />

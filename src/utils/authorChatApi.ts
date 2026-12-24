@@ -29,7 +29,7 @@ export async function sendAuthorMessage(
   context: AuthorChatContext
 ): Promise<AuthorChatReply> {
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 25000);
+  const timer = window.setTimeout(() => controller.abort(), 45000);
 
   try {
     const res = await fetch(CHAT_ENDPOINT, {
