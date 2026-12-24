@@ -370,7 +370,6 @@ export function generateDioramaTown(seed: number): DioramaWorldData {
   chunk.colliders.push({ x: stX, y: 1.35, z: stZ + 0.2, hx: 0.85, hy: 1.35, hz: 0.78 });
   addLantern(chunk, stX - 6.0, stZ - 1.0, 1.55);
   addLantern(chunk, stX + 6.0, stZ - 1.0, 1.55);
-  chunk.kkLanternMini.push({ x: stX + 2.4, y: 0, z: stZ - 0.6, rotY: 0, scale: 0.9 });
 
   // 3. ZONE A — XÀO HUYỆT PHÁO ĐÀI TUYẾT (Villain Fortress Lair in the Northeast plateau!)
   {

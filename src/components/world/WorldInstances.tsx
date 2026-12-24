@@ -814,8 +814,8 @@ export function WorldInstances({ chunks, shadows }: WorldInstancesProps) {
 
       {/* Interactive Props */}
       <instancedMesh ref={setRef('interactiveGifts')} args={[assets.kaykit.presentRed, assets.kkBodyMat, CAPS.interactiveGift]} receiveShadow={shadows} frustumCulled={false} />
-      <instancedMesh ref={setRef('bellPosts')} args={[assets.bellPostGeo, assets.postMat, CAPS.bell]} frustumCulled={false} />
-      <instancedMesh ref={setRef('bells')} args={[assets.kaykit.bell, assets.kkBodyMat, CAPS.bell]} frustumCulled={false} />
+      <instancedMesh ref={setRef('bellPosts')} args={[assets.bellPostGeo, assets.postMat, CAPS.bell]} castShadow={shadows} receiveShadow={shadows} frustumCulled={false} />
+      <instancedMesh ref={setRef('bells')} args={[assets.kaykit.bell, assets.kkBodyMat, CAPS.bell]} castShadow={shadows} frustumCulled={false} />
 
       {/* Warm snow glow decals */}
       <instancedMesh

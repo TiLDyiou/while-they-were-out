@@ -32,9 +32,13 @@ export function MiniMapHud() {
         const pz = playerPosRef.z;
         const pyaw = playerPosRef.yaw;
         if (
-          Math.abs(px - lastX) > 0.02 ||
-          Math.abs(pz - lastZ) > 0.02 ||
-          Math.abs(pyaw - lastYaw) > 0.005
+          Number.isFinite(px) &&
+          Number.isFinite(pz) &&
+          Number.isFinite(pyaw) &&
+          (Number.isNaN(lastX) ||
+            Math.abs(px - lastX) > 0.02 ||
+            Math.abs(pz - lastZ) > 0.02 ||
+            Math.abs(pyaw - lastYaw) > 0.005)
         ) {
           lastX = px;
           lastZ = pz;
