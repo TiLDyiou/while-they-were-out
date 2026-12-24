@@ -5,7 +5,6 @@ import { Physics } from '@react-three/rapier';
 import * as THREE from 'three';
 import { GRAPHICS_PRESETS, LIGHTING_PRESETS } from '../../config/graphics';
 import {
-  captureSnapshotRequestRef,
   playerPosRef,
   useGameStore,
 } from '../../stores/useGameStore';
@@ -13,25 +12,6 @@ import { PetCompanion } from '../player/PetCompanion';
 import { Player } from '../player/Player';
 import { DioramaTown } from './DioramaTown';
 import { SnowParticles } from './SnowParticles';
-
-/** Captures a clean live 3D frame directly from WebGL for the custom greeting card. */
-function CanvasSnapshotBridge() {
-  const { gl, scene, camera } = useThree();
-  const setCardSnapshotDataUrl = useGameStore((s) => s.setCardSnapshotDataUrl);
-
-  useFrame(() => {
-    if (!captureSnapshotRequestRef.pending) return;
-    captureSnapshotRequestRef.pending = false;
-    try {
-      gl.render(scene, camera);
-      setCardSnapshotDataUrl(gl.domElement.toDataURL('image/png'));
-    } catch {
-      // ignore snapshot errors
-    }
-  });
-
-  return null;
-}
 
 function SkyAtmosphere() {
   const lighting = useGameStore((s) => s.lighting);
@@ -408,7 +388,6 @@ export function Scene() {
         </EffectComposer>
       )}
 
-      <CanvasSnapshotBridge />
       <PerfTracker />
     </>
   );

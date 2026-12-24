@@ -251,7 +251,6 @@ interface GameState {
   freezeActive: boolean;
   sandboxFreezeActive: boolean;
   cardOpen: boolean;
-  cardSnapshotDataUrl: string | null;
   recipientName: string;
   senderPs: string;
   isSharedView: boolean;
@@ -316,8 +315,6 @@ interface GameState {
   setFreezeActive: (v: boolean) => void;
   setSandboxFreezeActive: (v: boolean) => void;
   setCardOpen: (v: boolean) => void;
-  setCardSnapshotDataUrl: (url: string | null) => void;
-  setRecipientName: (name: string) => void;
   setSenderPs: (ps: string) => void;
   updateStoryStats: (patch: Partial<StoryStats>) => void;
   setZoneBanner: (banner: ZoneBannerState | null) => void;
@@ -379,7 +376,6 @@ export const useGameStore = create<GameState>((set, get) => ({
   freezeActive: false,
   sandboxFreezeActive: false,
   cardOpen: false,
-  cardSnapshotDataUrl: null,
   recipientName: initialShared?.recipientName ?? '',
   senderPs: initialShared?.senderPs ?? '',
   isSharedView: Boolean(initialShared),
@@ -467,7 +463,6 @@ export const useGameStore = create<GameState>((set, get) => ({
       freezeActive: false,
       sandboxFreezeActive: false,
       cardOpen: false,
-      cardSnapshotDataUrl: null,
       isSharedView: false,
       finaleUnlocked: false,
       storyStats: {
@@ -520,7 +515,6 @@ export const useGameStore = create<GameState>((set, get) => ({
       missionGuide: null,
       storyPoseMode: 'celebrate',
       cardOpen: false,
-      cardSnapshotDataUrl: null,
       finaleUnlocked: true,
     });
   },
@@ -678,8 +672,6 @@ export const useGameStore = create<GameState>((set, get) => ({
       set({ cardOpen: false, storyPoseMode: 'normal' });
     }
   },
-  setCardSnapshotDataUrl: (cardSnapshotDataUrl) => set({ cardSnapshotDataUrl }),
-  setRecipientName: (recipientName) => set({ recipientName }),
   setSenderPs: (senderPs) => set({ senderPs }),
   updateStoryStats: (patch) =>
     set((s) => ({ storyStats: { ...s.storyStats, ...patch } })),
@@ -1085,10 +1077,6 @@ export const climaxAnimRef = {
   method: null as FinaleMethod,
   t: 0,
   litTriggered: false,
-};
-
-export const captureSnapshotRequestRef = {
-  pending: false,
 };
 
 export const freezeStateRef = {

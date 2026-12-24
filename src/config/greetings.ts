@@ -230,7 +230,7 @@ const STREET_NPC_LINES: Record<
       ],
       delivery: [
         'Đang đi bật sáng hết đèn cửa nhà để bạn bay trên cao nhìn rõ mục tiêu thả quà.',
-        'Tôi không cản được cầu tuyết đâu, bạn nhớ lạng lách khéo tay trên trời nhé.',
+        'Tôi không cản được cầu tuyết đâu, bạn nhớ lạng lách thật khéo trên trời nhé.',
       ],
       done: [
         'Đi dạo một vòng ngắm lại thành quả, bóng nào bóng nấy sáng đều không nhấp nháy nữa.',

@@ -3,7 +3,6 @@ import { PLAYER_SPAWN } from '../../config/world';
 import {
   actorMoodsRef,
   cameraOverrideRef,
-  captureSnapshotRequestRef,
   celebrationTriggerRef,
   dioramaZonesRef,
   finaleFailReasonRef,
@@ -885,9 +884,6 @@ function buildShots(id: CutsceneId): CutsceneShot[] {
           playClimaxFanfareSfx();
           particleBurstQueueRef.current.push({ x: 0, y: 1.5, z: 3.6, kind: 'sparkle', count: 72 });
           particleBurstQueueRef.current.push({ x: 0, y: 2.2, z: 3.6, kind: 'heart', count: 28 });
-          window.setTimeout(() => {
-            captureSnapshotRequestRef.pending = true;
-          }, 1800);
         },
       },
     ];
