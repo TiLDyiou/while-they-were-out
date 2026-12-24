@@ -1612,8 +1612,8 @@ export function MagicTilesModal() {
       onPointerDown={(e) => e.stopPropagation()}
     >
       <div
-        className={`relative flex w-full flex-col items-center ui-panel-parchment ${
-          pcMode ? 'max-w-[410px] px-3.5 pt-4 pb-3.5' : 'max-w-[720px] px-2.5 pt-2 pb-2'
+        className={`relative flex w-fit max-w-full flex-col items-center ui-panel-parchment ${
+          pcMode ? 'px-3.5 pt-4 pb-3.5' : 'px-2.5 pt-2 pb-2'
         }`}
       >
         <button
@@ -1664,8 +1664,10 @@ export function MagicTilesModal() {
         <div
           className="relative overflow-hidden rounded-lg border border-[var(--ht-vellum-line)] bg-[#0c162b]"
           style={{
-            // Size by available height and keep the aspect ratio so the board never stretches
-            width: `min(100%, calc(${pcMode ? '58vh' : '(100dvh - 112px)'} * ${BOARD_W / BOARD_H}))`,
+            // Fit tightly inside viewport height while keeping aspect ratio and zero side gaps
+            width: pcMode
+              ? `min(calc(100vw - 64px), 440px, calc((100dvh - 156px) * ${BOARD_W / BOARD_H}))`
+              : `min(calc(100vw - 44px), 680px, calc((100dvh - 112px) * ${BOARD_W / BOARD_H}))`,
           }}
         >
           <canvas
