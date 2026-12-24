@@ -4,6 +4,7 @@ export const PLAZA_RADIUS = 8.6;
 export const CABIN_SCALE = 2.6;
 
 export const PLAYER_SPAWN: [number, number, number] = [0, 0.9, 10.2];
+export const PLAYER_SPRINT_SPEED = 8.4;
 export const STATION_POS: [number, number, number] = [0, 0, 17];
 
 export type CabinArchetypeId = 'cottage_2x2' | 'cabin_3x2' | 'lodge_3x2' | 'chalet_2x3';

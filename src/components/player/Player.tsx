@@ -4,7 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
 import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { MODEL_URLS, PLAYER_SPAWN } from '../../config/world';
+import { MODEL_URLS, PLAYER_SPAWN, PLAYER_SPRINT_SPEED } from '../../config/world';
 import {
   actionTriggerRef,
   activeCabinAABBsRef,
@@ -37,7 +37,7 @@ import { StunHalo } from '../world/StunHalo';
 import { usePlayerControls } from './usePlayerControls';
 
 const WALK_SPEED = 5.2;
-const SPRINT_SPEED = 8.4;
+const SPRINT_SPEED = PLAYER_SPRINT_SPEED;
 const JUMP_SPEED = 6.8;
 const THROW_COOLDOWN = 0.95;
 

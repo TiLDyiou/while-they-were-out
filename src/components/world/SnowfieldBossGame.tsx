@@ -9,7 +9,7 @@ import {
 } from '@react-three/rapier';
 import * as THREE from 'three';
 import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { MODEL_URLS } from '../../config/world';
+import { MODEL_URLS, PLAYER_SPRINT_SPEED } from '../../config/world';
 import {
   applyPlayerStun,
   particleBurstQueueRef,
@@ -1900,12 +1900,13 @@ export function SnowfieldBossGame({ zc }: { zc: ZoneCenterInfo }) {
           st.bossYaw = angleLerp(st.bossYaw, aimToPlayerYaw, 1 - Math.exp(-6 * dt));
           if (now >= st.bossThrowUntil) switchBossClip('Idle_B');
         } else if (st.giftsDelivered >= 2 && playerInsideLair && !playerSafe) {
-          // FINAL CHASE (from 2/5 gifts, strictly while player is inside lair!): smooth pursuit + launcher volleys + Dash!
-          const step = Math.min(distP, 4.75 * dt);
+          // FINAL CHASE (from 2/5 gifts, strictly while player is inside lair!): always slightly faster than player!
+          const bossChaseSpeed = PLAYER_SPRINT_SPEED * snowballChargeRef.carrySpeedMult + 0.45;
+          const step = Math.min(distP, bossChaseSpeed * dt);
           st.bossLx = THREE.MathUtils.clamp(st.bossLx + (toPx / distP) * step, -8.8, 8.8);
           st.bossLz = THREE.MathUtils.clamp(st.bossLz + (toPz / distP) * step, -3.55, 4.4);
           st.bossYaw = angleLerp(st.bossYaw, aimToPlayerYaw, 1 - Math.exp(-9 * dt));
-          if (now >= st.bossThrowUntil) switchBossClip('Running_A');
+          if (now >= st.bossThrowUntil) switchBossClip('Running_A', false, 1.35);
 
           if (now >= st.bossNextShotAt && distP > 3.6) {
             st.bossNextShotAt = now + 2400;
